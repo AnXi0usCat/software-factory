@@ -1,0 +1,15 @@
+{
+    "id": "001",
+    "title": "Improve native module documentation",
+    "description": "Update NATIVE.md to accurately describe how the native Rust module is loaded by Neovim.",
+    "requirements": [
+        "Explain that init.lua loads anxiousvim_native directly.",
+        "Remove references to obsolete startup mechanisms.",
+        "Explain the current supported Neovim version.",
+        "Explain why mlua module mode is enabled.",
+        "Preserve the existing build instructions."
+    ],
+    "allowed_files": [
+        "NATIVE.md"
+    ]
+}

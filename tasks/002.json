@@ -1,0 +1,18 @@
+{
+    "id": "002",
+    "title": "Add RustCountReset command",
+    "description": "Allow a user to reset the persistent Rust counter without restarting Neovim.",
+    "requirements": [
+        "Register a new command named RustCountReset.",
+        "Reset the existing RustCount counter to zero.",
+        "Preserve the existing RustCount behaviour.",
+        "The next RustCount invocation after resetting must print Counter: 1.",
+        "Resetting twice must be safe.",
+        "Add integration tests covering the new behaviour.",
+        "Do not introduce new dependencies."
+    ],
+    "allowed_files": [
+        "src/commands.rs",
+        "tests/native_test.lua"
+    ]
+}
