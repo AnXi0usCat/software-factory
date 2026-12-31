@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 
 from llm import chat
-
+# pointless comment for science
 REVIEWER_PROMPT = """
 You are an independent senior software engineer
 performing a code review.
@@ -242,6 +242,47 @@ def validate_review(review: dict) -> None:
                 raise ValueError(
                     f"Invalid finding field: {key}"
                 )
+
+
+def get_source_files(
+    repo: Path,
+    head: str,
+    changed_files: list[str],
+) -> dict[str, str]:
+
+    sources = {}
+
+    for filename in changed_files:
+        file_type = Path(filename).suffix
+
+        if file_type not in {
+            ".rs",
+            ".lua",
+            ".toml",
+            ".md",
+        }:
+            continue
+
+        result = subprocess.run(
+            [
+                "git",
+                "show",
+                f"{head}:{filename}",
+            ],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        if result.returncode == 0:
+            sources[filename] = result.stdout
+        else:
+            raise ValueError(
+                f"Unable to read candidate file: {filename}"
+            )
+
+    return sources
 
 
 if __name__ == "__main__":
