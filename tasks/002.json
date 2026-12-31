@@ -12,7 +12,7 @@
         "Do not introduce new dependencies."
     ],
     "allowed_files": [
-        "src/commands.rs",
+        "crates/anxiousvim-rs/src/commands.rs",
         "tests/native_test.lua"
     ]
 }
