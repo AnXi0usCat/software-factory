@@ -182,6 +182,68 @@ def review_changes(
     return json.loads(response)
 
 
+def validate_review(review: dict) -> None:
+    if not isinstance(review, dict):
+        raise ValueError("Expected a JSON object")
+
+    allowed_verdicts = {
+        "APPROVE",
+        "REQUEST_CHANGES",
+        "INSUFFICIENT_CONTEXT",
+    }
+
+    verdict = review.get("verdict")
+
+    if verdict not in allowed_verdicts:
+        raise ValueError(
+            f"Invalid verdict: {verdict}"
+        )
+
+    summary = review.get("summary")
+
+    if not isinstance(summary, str) or not summary.strip():
+        raise ValueError("Missing review summary")
+
+    findings = review.get("findings")
+
+    if not isinstance(findings, list):
+        raise ValueError("Expected a findings array")
+
+    if verdict == "APPROVE" and findings:
+        raise ValueError(
+            "Approval contains unresolved findings"
+        )
+
+    if verdict == "REQUEST_CHANGES" and not findings:
+        raise ValueError(
+            "Changes requested without findings"
+        )
+
+    for finding in findings:
+        if not isinstance(finding, dict):
+            raise ValueError("Invalid finding")
+
+        if finding.get("severity") not in {
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL",
+        }:
+            raise ValueError("Invalid severity")
+
+        for key in [
+            "file",
+            "description",
+            "recommendation",
+        ]:
+            value = finding.get(key)
+
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"Invalid finding field: {key}"
+                )
+
+
 if __name__ == "__main__":
     repo = Path.home() / ".config" / "anxiousvim-rs"
 
