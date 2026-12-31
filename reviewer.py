@@ -1,3 +1,4 @@
+import argparse
 import json
 import subprocess
 from pathlib import Path
@@ -284,19 +285,120 @@ def get_source_files(
 
     return sources
 
+def main() -> int:
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--repo",
+        type=Path,
+        required=True,
+    )
+
+    parser.add_argument(
+        "--task",
+        type=Path,
+        required=True,
+    )
+
+    parser.add_argument(
+        "--base",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--head",
+        default="HEAD",
+    )
+
+    args = parser.parse_args()
+
+    repo = args.repo.expanduser().resolve()
+
+    task = load_task(args.task)
+
+    base = get_commit(repo, args.base)
+    head = get_commit(repo, args.head)
+
+    print(f"Task: {task['title']}")
+    print(f"Base: {base}")
+    print(f"Head: {head}")
+
+    changed_files = get_changed_files(
+        repo,
+        base,
+        head,
+    )
+
+    print("\nChanged files:")
+
+    for filename in changed_files:
+        print(f"  {filename}")
+
+    validate_scope(
+        task,
+        changed_files,
+    )
+
+    diff = get_diff(
+        repo,
+        base,
+        head,
+    )
+
+    source_files = get_source_files(
+        repo,
+        head,
+        changed_files,
+    )
+
+    total_chars = len(diff) + sum(
+        len(source)
+        for source in source_files.values()
+    )
+
+    if total_chars > 60_000:
+        raise ValueError(
+            "Review input exceeds the initial size limit"
+        )
+
+    print("\nRequesting review from Qwen...")
+
+    review = review_changes(
+        task,
+        diff,
+        source_files,
+    )
+
+    validate_review(review)
+
+    report = {
+        "task_id": task["id"],
+        "base": base,
+        "head": head,
+        "changed_files": changed_files,
+        "review": review,
+    }
+
+    output_dir = Path("reviews")
+
+    output_dir.mkdir(exist_ok=True)
+
+    output_path = output_dir / f"{head}.json"
+
+    output_path.write_text(
+        json.dumps(report, indent=4)
+    )
+
+    print(json.dumps(report, indent=4))
+
+    print(f"\nReview saved to {output_path}")
+
+    if review["verdict"] == "APPROVE":
+        return 0
+
+    return 1
+
 
 if __name__ == "__main__":
-    repo = Path.home() / ".config" / "anxiousvim-rs"
+    raise SystemExit(main())
 
-    base = get_commit(repo, "HEAD~1")
-    head = get_commit(repo, "HEAD")
-
-    print("Base:", base)
-    print("Head:", head)
-
-    print("Files:")
-
-    for filename in get_changed_files(repo, base, head):
-        print(filename)
-
-    print(get_diff(repo, base, head))
