@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 
 from llm import chat
-# pointless comment for science
+
 REVIEWER_PROMPT = """
 You are an independent senior software engineer
 performing a code review.
